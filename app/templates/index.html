@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Letter to My Future Self</title>
+
+  <!-- Reuse the gold flourish as the browser tab icon (prevents a /favicon.ico 404). -->
+  <link rel="icon" type="image/svg+xml" href="{{ url_for('static', filename='flourish.svg') }}" />
+
+  <!-- Google Fonts: Cormorant Garamond (headings) + Inter (inputs/body) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500&family=Inter:wght@400;500;600&display=swap"
+    rel="stylesheet"
+  />
+
+  <!-- Our stylesheet. url_for builds the correct /static/ path for Flask. -->
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}" />
+</head>
+<body>
+  <!--
+    The whole app lives inside one envelope-shaped card.
+    Three "screens" are stacked inside; script.js toggles the .is-active class
+    to show exactly one at a time — no router needed.
+  -->
+  <main class="envelope" id="envelope">
+
+    <!-- Triangular fold-flap at the top, like an open envelope lid. -->
+    <div class="envelope__flap" id="flap"></div>
+
+    <!--
+      Four corner flourishes. We INLINE the SVG (instead of <img src>) so it
+      always renders — it can't 404, be blocked, or get cached as missing.
+      The motif is defined once as a <symbol>, then reused via <use> in each
+      corner; CSS rotates each copy. "currentColor" makes it inherit the gold
+      color from the .flourish rule in style.css.
+    -->
+    <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+      <symbol id="flourish-motif" viewBox="0 0 56 56">
+        <g stroke="currentColor" stroke-width="1.4" stroke-linecap="round" fill="none">
+          <path d="M4 4 C 4 20, 14 26, 30 26" />
+          <path d="M4 4 C 20 4, 26 14, 26 30" />
+          <path d="M16 24 C 12 16, 18 14, 22 18 C 20 24, 16 24, 16 24 Z" fill="currentColor" fill-opacity="0.18" />
+          <path d="M24 16 C 16 12, 14 18, 18 22 C 24 20, 24 16, 24 16 Z" fill="currentColor" fill-opacity="0.18" />
+          <path d="M30 26 C 36 26, 38 22, 34 20" />
+          <path d="M26 30 C 26 36, 22 38, 20 34" />
+        </g>
+        <circle cx="6" cy="6" r="2.4" fill="currentColor" />
+      </symbol>
+    </svg>
+
+    <svg class="flourish flourish--tl" viewBox="0 0 56 56" aria-hidden="true"><use href="#flourish-motif" /></svg>
+    <svg class="flourish flourish--tr" viewBox="0 0 56 56" aria-hidden="true"><use href="#flourish-motif" /></svg>
+    <svg class="flourish flourish--bl" viewBox="0 0 56 56" aria-hidden="true"><use href="#flourish-motif" /></svg>
+    <svg class="flourish flourish--br" viewBox="0 0 56 56" aria-hidden="true"><use href="#flourish-motif" /></svg>
+
+    <!-- =============================================================== -->
+    <!-- SCREEN 1 — Write your letter                                    -->
+    <!-- =============================================================== -->
+    <section class="screen screen--write is-active" id="screen-write">
+      <h1 class="heading">Dear Future Me,</h1>
+
+      <!-- The form. We prevent the default submit in JS and POST via fetch. -->
+      <form id="letter-form" class="form" novalidate>
+        <textarea
+          id="letter"
+          class="field field--letter"
+          placeholder="Write everything you want your future self to remember…"
+          required
+        ></textarea>
+
+        <label class="label" for="name">Your name</label>
+        <input id="name" class="field" type="text" placeholder="Harshitha" required />
+
+        <label class="label" for="deliver-date">Deliver on</label>
+        <input id="deliver-date" class="field" type="date" required />
+
+        <label class="label" for="deliver-time">At (exact time)</label>
+        <input id="deliver-time" class="field" type="time" required />
+
+        <label class="label" for="email">Your email</label>
+        <input id="email" class="field" type="email" placeholder="you@example.com" required />
+
+        <!-- Inline error message, filled in by script.js when validation fails. -->
+        <p class="form__error" id="form-error" role="alert"></p>
+
+        <!-- The send button, styled as a circular wax seal. -->
+        <div class="seal-wrap">
+          <button type="submit" class="seal-button" id="send-btn">
+            <span class="seal-button__label">Seal &amp; Send</span>
+          </button>
+        </div>
+
+        <!-- Live delivery-date hint, updated whenever the date changes. -->
+        <p class="delivery-note">
+          Your letter will be delivered on <span id="delivery-note-date">—</span>
+        </p>
+      </form>
+    </section>
+
+    <!-- =============================================================== -->
+    <!-- SCREEN 2 — Sending animation                                    -->
+    <!-- =============================================================== -->
+    <section class="screen screen--sending" id="screen-sending">
+      <!-- A little self-contained envelope that folds shut then flies away. -->
+      <div class="mini-envelope" id="mini-envelope">
+        <div class="mini-envelope__body"></div>
+        <div class="mini-envelope__flap"></div>
+      </div>
+      <p class="sending-text">Your letter is on its way…</p>
+    </section>
+
+    <!-- =============================================================== -->
+    <!-- SCREEN 3 — Confirmation                                         -->
+    <!-- =============================================================== -->
+    <section class="screen screen--done" id="screen-done">
+      <!-- Large wax seal icon, drawn as a div with a star glyph inside. -->
+      <div class="wax-seal wax-seal--large">
+        <span class="wax-seal__mark">&#10022;</span>
+      </div>
+
+      <h2 class="heading heading--done">Sealed. Delivered. Waiting for you.</h2>
+
+      <p class="confirm-text">
+        We'll send it to <span id="confirm-email">—</span>
+        on <span id="confirm-date">—</span>
+      </p>
+
+      <button type="button" class="text-button" id="again-btn">Write another letter</button>
+    </section>
+
+    <!-- Small decorative wax seal pinned to the bottom-center of the card. -->
+    <div class="wax-seal wax-seal--badge" aria-hidden="true">
+      <span class="wax-seal__mark">H</span>
+    </div>
+  </main>
+
+  <!-- App logic. defer ensures the DOM is ready before the script runs. -->
+  <script src="{{ url_for('static', filename='script.js') }}" defer></script>
+</body>
+</html>

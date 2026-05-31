@@ -1,0 +1,413 @@
+/* =====================================================================
+   style.css — cream + gold envelope aesthetic
+   ---------------------------------------------------------------------
+   Design tokens live in :root so the palette is easy to tweak in one place.
+   ===================================================================== */
+
+:root {
+  --cream: #FAF7F0;       /* warm page + card background */
+  --gold:  #C9A84C;       /* primary accent + every border */
+  --ink:   #4A4032;       /* soft brown-black for readable text */
+  --card:  #FFFDF8;       /* slightly lighter cream for the card face */
+  --border: 1px solid var(--gold);  /* the one border style used everywhere */
+}
+
+/* Reset box model so padding never blows out our widths. */
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  padding: 0;
+}
+
+html {
+  /* Stop mobile browsers inflating text on orientation change. */
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+}
+
+body {
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 32px 16px;
+  /* Guard against any sub-pixel horizontal scroll from the wide flap triangle. */
+  overflow-x: hidden;
+
+  font-family: "Inter", system-ui, sans-serif;
+  color: var(--ink);
+
+  /* Page background: cream with a subtle gold dot-grid.
+     A radial-gradient draws one faint dot, repeated on a 24px grid. */
+  background-color: var(--cream);
+  background-image: radial-gradient(
+    circle,
+    rgba(201, 168, 76, 0.05) 1.5px,
+    transparent 1.6px
+  );
+  background-size: 24px 24px;
+}
+
+/* =====================================================================
+   The envelope card
+   ===================================================================== */
+.envelope {
+  position: relative;
+  width: 100%;
+  max-width: 560px;
+  margin: 40px 0;
+  padding: 64px 44px 72px; /* extra top room for the flap, extra bottom for the seal */
+
+  background-color: var(--card);
+  border: var(--border);
+  border-radius: 4px;
+  /* Soft, warm shadow so the card lifts off the dotted page. */
+  box-shadow: 0 18px 50px -20px rgba(201, 168, 76, 0.55);
+  overflow: hidden;
+}
+
+/* Triangular fold-flap at the top, drawn with the classic CSS border trick:
+   a zero-size box with only its top border colored becomes a triangle. */
+.envelope__flap {
+  position: absolute;
+  top: 0;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 0;
+  height: 0;
+  /* Half the card width on each side, pointing downward. */
+  border-left: 280px solid transparent;
+  border-right: 280px solid transparent;
+  border-top: 92px solid rgba(201, 168, 76, 0.10); /* faint gold tint */
+  /* A crisp gold edge line drawn via a thin pseudo-element below. */
+  pointer-events: none;
+}
+
+/* The hairline gold edge of the flap (the diagonal "V"). */
+.envelope__flap::after {
+  content: "";
+  position: absolute;
+  top: -92px;
+  left: -280px;
+  width: 560px;
+  height: 92px;
+  /* Two gradients form the two diagonal gold lines of the open lid. */
+  background:
+    linear-gradient(to bottom right, transparent calc(50% - 1px), var(--gold) 50%, transparent calc(50% + 1px)) left / 50% 100% no-repeat,
+    linear-gradient(to bottom left,  transparent calc(50% - 1px), var(--gold) 50%, transparent calc(50% + 1px)) right / 50% 100% no-repeat;
+}
+
+/* =====================================================================
+   Corner flourishes (same SVG rotated into each corner)
+   ===================================================================== */
+.flourish {
+  position: absolute;
+  width: 56px;
+  height: 56px;
+  opacity: 0.9;
+  pointer-events: none;
+  color: var(--gold);   /* inline SVG inherits this via currentColor */
+  z-index: 2;           /* sit above the flap tint and the screens */
+}
+.flourish--tl { top: 10px;    left: 10px;   transform: rotate(0deg); }
+.flourish--tr { top: 10px;    right: 10px;  transform: rotate(90deg); }
+.flourish--br { bottom: 10px; right: 10px;  transform: rotate(180deg); }
+.flourish--bl { bottom: 10px; left: 10px;   transform: rotate(270deg); }
+
+/* =====================================================================
+   Screens — only the one with .is-active is shown
+   ===================================================================== */
+.screen {
+  display: none;
+  position: relative;
+  z-index: 1; /* sit above the flap tint */
+}
+.screen.is-active {
+  display: block;
+  animation: fade-in 0.5s ease both;
+}
+@keyframes fade-in {
+  from { opacity: 0; transform: translateY(8px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+/* =====================================================================
+   Headings + text
+   ===================================================================== */
+.heading {
+  font-family: "Cormorant Garamond", serif;
+  font-size: 28px;
+  font-style: italic;
+  font-weight: 500;
+  text-align: center;
+  margin: 8px 0 28px;
+  color: var(--ink);
+}
+.heading--done {
+  font-size: 26px;
+  font-style: normal;
+  margin-top: 24px;
+}
+
+/* =====================================================================
+   Form fields
+   ===================================================================== */
+.form {
+  display: flex;
+  flex-direction: column;
+}
+
+.label {
+  font-size: 13px;
+  font-weight: 500;
+  letter-spacing: 0.02em;
+  margin: 16px 0 6px;
+  color: var(--gold);
+  text-transform: uppercase;
+}
+
+.field {
+  width: 100%;
+  padding: 12px 14px;
+  background-color: var(--cream);
+  border: var(--border);
+  border-radius: 4px;
+  color: var(--ink);
+  font-family: "Inter", sans-serif;
+  /* 16px (not smaller) prevents iOS Safari from auto-zooming on focus. */
+  font-size: 16px;
+  outline: none;
+  transition: box-shadow 0.2s ease;
+}
+.field:focus {
+  box-shadow: 0 0 0 3px rgba(201, 168, 76, 0.25);
+}
+
+/* The letter body: tall, no resize, serif font for a hand-written feel. */
+.field--letter {
+  min-height: 300px;
+  resize: none;
+  font-family: "Cormorant Garamond", serif;
+  font-size: 19px;
+  line-height: 1.6;
+}
+
+/* Validation error text. */
+.form__error {
+  min-height: 18px;
+  margin: 12px 0 0;
+  color: #b23b3b;
+  font-size: 13px;
+  text-align: center;
+}
+
+/* =====================================================================
+   Wax-seal send button
+   ===================================================================== */
+.seal-wrap {
+  display: flex;
+  justify-content: center;
+  margin: 20px 0 8px;
+}
+.seal-button {
+  width: 132px;
+  height: 132px;
+  border-radius: 50%;
+  background-color: var(--cream);
+  border: 2px solid var(--gold);
+  /* Inner ring for a stamped-wax look. */
+  box-shadow: inset 0 0 0 4px var(--card), inset 0 0 0 6px rgba(201, 168, 76, 0.5);
+  cursor: pointer;
+  transition: transform 0.15s ease, box-shadow 0.2s ease;
+}
+.seal-button:hover {
+  transform: scale(1.04);
+}
+.seal-button:active {
+  transform: scale(0.97);
+}
+.seal-button__label {
+  font-family: "Cormorant Garamond", serif;
+  font-style: italic;
+  font-size: 20px;
+  color: var(--gold);
+}
+
+.delivery-note {
+  text-align: center;
+  font-size: 13px;
+  color: var(--ink);
+  opacity: 0.75;
+  margin: 14px 0 0;
+}
+
+/* =====================================================================
+   Generic wax-seal element (badge at bottom + large icon on confirm)
+   ===================================================================== */
+.wax-seal {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  background-color: var(--cream);
+  border: 2px solid var(--gold);
+  box-shadow: inset 0 0 0 3px rgba(201, 168, 76, 0.45);
+}
+.wax-seal__mark {
+  font-family: "Cormorant Garamond", serif;
+  color: var(--gold);
+}
+
+/* Small decorative seal pinned to the bottom-center of the card. */
+.wax-seal--badge {
+  position: absolute;
+  bottom: 18px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 44px;
+  height: 44px;
+  z-index: 1;
+}
+.wax-seal--badge .wax-seal__mark {
+  font-size: 22px;
+  font-weight: 600;
+}
+
+/* Large seal shown on the confirmation screen. */
+.wax-seal--large {
+  width: 110px;
+  height: 110px;
+  margin: 0 auto;
+}
+.wax-seal--large .wax-seal__mark {
+  font-size: 48px;
+}
+
+/* =====================================================================
+   Screen 2 — sending animation
+   ===================================================================== */
+.screen--sending {
+  text-align: center;
+  padding: 40px 0 24px;
+}
+
+/* A small envelope made of two pieces: a body and a flap that folds shut. */
+.mini-envelope {
+  position: relative;
+  width: 160px;
+  height: 108px;
+  margin: 10px auto 28px;
+}
+.mini-envelope__body {
+  position: absolute;
+  inset: 0;
+  background-color: var(--cream);
+  border: var(--border);
+  border-radius: 4px;
+}
+/* The flap starts open (folded up) and rotates down to seal. */
+.mini-envelope__flap {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 0;
+  height: 0;
+  border-left: 80px solid transparent;
+  border-right: 80px solid transparent;
+  border-top: 54px solid var(--gold);
+  transform-origin: top center;
+  transform: rotateX(180deg); /* starts pointing up = open */
+}
+
+/* When .is-active is added, run the fold-then-fly sequence:
+   1) flap folds down (0.6s), 2) whole envelope flies up & fades (0.8s, delayed). */
+.screen--sending.is-active .mini-envelope__flap {
+  animation: fold-flap 0.6s ease forwards;
+}
+.screen--sending.is-active .mini-envelope {
+  animation: fly-away 0.9s ease-in 0.9s forwards;
+}
+
+@keyframes fold-flap {
+  from { transform: rotateX(180deg); }   /* open */
+  to   { transform: rotateX(0deg); }     /* closed/sealed */
+}
+@keyframes fly-away {
+  0%   { transform: translateY(0) scale(1);   opacity: 1; }
+  100% { transform: translateY(-420px) scale(0.6); opacity: 0; }
+}
+
+.sending-text {
+  font-family: "Cormorant Garamond", serif;
+  font-style: italic;
+  font-size: 22px;
+  color: var(--ink);
+}
+
+/* =====================================================================
+   Screen 3 — confirmation
+   ===================================================================== */
+.screen--done {
+  text-align: center;
+  padding: 24px 0;
+}
+.confirm-text {
+  font-size: 15px;
+  color: var(--ink);
+  opacity: 0.85;
+  margin: 4px 0 28px;
+}
+
+/* A quiet, underlined text button. */
+.text-button {
+  background: none;
+  border: none;
+  border-bottom: var(--border);
+  padding: 4px 2px;
+  font-family: "Cormorant Garamond", serif;
+  font-style: italic;
+  font-size: 18px;
+  color: var(--gold);
+  cursor: pointer;
+  transition: opacity 0.2s ease;
+}
+.text-button:hover {
+  opacity: 0.7;
+}
+
+/* =====================================================================
+   Small-screen tweaks so the flap triangle never overflows the card.
+   ===================================================================== */
+@media (max-width: 560px) {
+  .envelope { padding: 56px 22px 64px; }
+  .envelope__flap {
+    border-left-width: 50vw;
+    border-right-width: 50vw;
+  }
+  .envelope__flap::after { display: none; } /* hide hairline on tiny screens */
+}
+
+/* Extra breathing room on very small phones so nothing feels cramped. */
+@media (max-width: 380px) {
+  .envelope { padding: 48px 16px 60px; }
+  .heading { font-size: 24px; }
+  .field--letter { font-size: 18px; min-height: 260px; }
+  .seal-button { width: 116px; height: 116px; }
+  .seal-button__label { font-size: 18px; }
+  .flourish { width: 44px; height: 44px; }
+}
+
+/* Respect users who prefer reduced motion: skip the send animation flourish. */
+@media (prefers-reduced-motion: reduce) {
+  .screen.is-active,
+  .screen--sending.is-active .mini-envelope__flap,
+  .screen--sending.is-active .mini-envelope {
+    animation: none;
+  }
+}

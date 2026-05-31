@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  flourish.svg  a simple corner floral/vine motif.
+  Designed for the TOP-LEFT corner; the CSS rotates copies into the other
+  three corners (90 / 180 / 270 degrees). Everything is stroked in gold.
+-->
+<svg width="56" height="56" viewBox="0 0 56 56" fill="none"
+     xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+  <g stroke="#C9A84C" stroke-width="1.4" stroke-linecap="round" fill="none">
+    <!-- Main vine sweeping in from the corner. -->
+    <path d="M4 4 C 4 20, 14 26, 30 26" />
+    <!-- A second, shorter vine going down the other edge. -->
+    <path d="M4 4 C 20 4, 26 14, 26 30" />
+
+    <!-- Small leaves budding off the first vine. -->
+    <path d="M16 24 C 12 16, 18 14, 22 18 C 20 24, 16 24, 16 24 Z" fill="#C9A84C" fill-opacity="0.18" />
+    <!-- Leaves budding off the second vine. -->
+    <path d="M24 16 C 16 12, 14 18, 18 22 C 24 20, 24 16, 24 16 Z" fill="#C9A84C" fill-opacity="0.18" />
+
+    <!-- A tiny curl at the inner tip of each vine for an elegant finish. -->
+    <path d="M30 26 C 36 26, 38 22, 34 20" />
+    <path d="M26 30 C 26 36, 22 38, 20 34" />
+  </g>
+
+  <!-- A small dot flower where the two vines meet the corner. -->
+  <circle cx="6" cy="6" r="2.4" fill="#C9A84C" />
+</svg>
